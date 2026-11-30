@@ -9,6 +9,27 @@ const VARIETIES = {
 const MAX_GAP = 7; // 이 일수 이내의 빈 날짜(주말·휴일 등)는 선으로 잇습니다.
 const PAGE = 100;
 const isLocal = ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname);
+// GitHub Pages에는 서버가 없어, 방문자의 키로 브라우저에서 API를 직접 호출합니다.
+const isDirect = location.hostname.endsWith('.github.io');
+const KEY_STORE = 'agri-price-service-key';
+
+async function requestPrices(query, key, signal) {
+  const params = new URLSearchParams(query);
+  if (isDirect) {
+    const { queryPrices } = await import('./prices-core.js');
+    return queryPrices(params, key);
+  }
+  const response = await fetch(`/api/prices?${params}`, { headers: key ? { 'x-service-key': key } : {}, signal });
+  return { status: response.status, body: await response.json().catch(() => null) };
+}
+
+// '이 탭에서만 기억'을 선택한 경우에만 탭 저장소에 보관합니다.
+function rememberKey() {
+  try {
+    if ($('remember').checked) sessionStorage.setItem(KEY_STORE, $('key').value.trim());
+    else sessionStorage.removeItem(KEY_STORE);
+  } catch { /* 저장소를 쓸 수 없는 환경에서는 기억하지 않습니다. */ }
+}
 
 let rows = [];
 let received = []; // API가 돌려준 원본 행 (결과 없음의 원인 안내용)
@@ -73,16 +94,12 @@ async function search() {
   showState('loading', '가격 정보를 불러오는 중…', `${labels} · ${query.start} ~ ${query.end}`);
 
   try {
-    const key = isLocal ? $('key').value.trim() : '';
+    const key = isLocal || isDirect ? $('key').value.trim() : '';
     // 헤더에는 영문·숫자·기호만 담을 수 있습니다.
     if (key && !/^[\x21-\x7e]+$/.test(key)) throw { code: 'KEY_FORMAT', message: '인증키에 공백이나 한글이 섞여 있습니다. 다시 복사해 주세요.' };
-    const response = await fetch(`/api/prices?${new URLSearchParams(query)}`, {
-      headers: key ? { 'x-service-key': key } : {},
-      signal: current.signal,
-    });
-    const data = await response.json().catch(() => null);
-    if (!response.ok || !Array.isArray(data?.rows)) {
-      throw { code: data?.code || `HTTP ${response.status}`, message: data?.message || '서버 응답을 읽지 못했습니다.' };
+    const { status, body: data } = await requestPrices(query, key, current.signal);
+    if (status !== 200 || !Array.isArray(data?.rows)) {
+      throw { code: data?.code || `HTTP ${status}`, message: data?.message || '서버 응답을 읽지 못했습니다.' };
     }
     if (current !== controller) return;
     received = data.rows;
@@ -98,7 +115,8 @@ async function search() {
     if (current !== controller) return;
     // 키가 없거나 거부되면 직접 입력할 수 있게 입력칸을 다시 보여줍니다.
     if (isLocal && (error.code === 'NO_KEY' || error.code === 'HTTP 401')) $('keyBox').hidden = false;
-    const message = error.code ? error.message : '로컬 서버에 연결하지 못했습니다. 서버가 실행 중인지 확인해 주세요.';
+    const message = error.code ? error.message
+      : isDirect ? '조회 기능을 불러오지 못했습니다. 새로고침해 주세요.' : '로컬 서버에 연결하지 못했습니다. 서버가 실행 중인지 확인해 주세요.';
     showState('failed', '데이터를 불러오지 못했습니다', `${message} (오류 코드: ${error.code || 'NETWORK'})`, '다시 시도', search);
   } finally {
     if (current === controller) {
@@ -324,6 +342,19 @@ $('keyToggle').onclick = () => {
   $('keyToggle').textContent = hidden ? '숨기기' : '보기';
 };
 $('key').addEventListener('keydown', (event) => { if (event.key === 'Enter') search(); });
+$('key').addEventListener('input', rememberKey);
+$('remember').addEventListener('change', rememberKey);
+try {
+  const saved = sessionStorage.getItem(KEY_STORE);
+  if (saved) {
+    $('key').value = saved;
+    $('remember').checked = true;
+  }
+} catch { /* 저장소를 쓸 수 없는 환경 */ }
+if (isDirect) {
+  $('keyBox').hidden = false;
+  $('keyNote').textContent = '인증키는 이 브라우저에서 공공데이터포털(apis.data.go.kr)로 직접 전송되며 이 사이트에는 저장되지 않습니다. ‘이 탭에서만 기억’을 끄면 새로고침할 때 지워집니다.';
+}
 $('form').addEventListener('submit', (event) => { event.preventDefault(); search(); });
 $('more').onclick = () => { visible += PAGE; render(); };
 let resizeTimer;
@@ -340,7 +371,7 @@ for (const id of ['region', 'start', 'end', 'se']) {
     if (loaded) $('formError').textContent = '조건이 바뀌었습니다. ‘조회’를 눌러 반영하세요.';
   });
 }
-showState('idle', '조회 조건을 선택해 주세요', isLocal ? '인증키를 입력하고 ‘조회’를 누르세요.' : '‘조회’를 누르세요.');
+showState('idle', '조회 조건을 선택해 주세요', isLocal || isDirect ? '인증키를 입력하고 ‘조회’를 누르세요.' : '‘조회’를 누르세요.');
 checkKey();
 
 // 2025-11-01~2026-11-30 실제 조회(배추·무) 결과를 바탕으로 고를 수 없는 지역을 막습니다.

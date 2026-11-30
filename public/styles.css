@@ -33,6 +33,8 @@ button:disabled { cursor: wait; opacity: .6; }
 button.primary { background: var(--accent); border-color: var(--accent); color: var(--card); }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .row { display: flex; gap: 8px; }
+.check { flex-direction: row; align-items: center; gap: 6px; margin-top: 8px; }
+.check input { width: 16px; height: 16px; margin: 0; padding: 0; }
 .row input { flex: 1; min-width: 0; }
 .state.failed { border-color: var(--danger); }
 .state.failed strong { color: var(--danger); }

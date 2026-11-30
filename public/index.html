@@ -3,8 +3,10 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; connect-src 'self' https://apis.data.go.kr">
+  <meta name="referrer" content="no-referrer">
   <title>배추·무 가격 대시보드</title>
-  <link rel="stylesheet" href="/styles.css">
+  <link rel="stylesheet" href="styles.css">
 </head>
 <body>
 <main>
@@ -19,7 +21,8 @@
         <button type="button" id="keyToggle">보기</button>
       </span>
     </label>
-    <p class="muted">로컬 실행 전용입니다. 작업 폴더의 .env 파일에 키를 저장하면 입력하지 않아도 됩니다. 여기 입력한 키는 저장하지 않으며 새로고침하면 지워집니다.</p>
+    <label class="check"><input type="checkbox" id="remember"> 이 탭에서만 기억</label>
+    <p class="muted" id="keyNote">로컬 실행에서는 작업 폴더의 .env 파일에 키를 저장하면 입력하지 않아도 됩니다. ‘이 탭에서만 기억’을 끄면 새로고침할 때 지워집니다.</p>
   </section>
 
   <form class="card" id="form" novalidate>
@@ -133,6 +136,6 @@
     가격은 조사일 평균가격입니다. 차트는 7일 이내의 빈 날짜를 선으로 이으며, 그보다 긴 공백은 끊어 표시합니다.
   </footer>
 </main>
-<script src="/app.js" defer></script>
+<script src="app.js" defer></script>
 </body>
 </html>

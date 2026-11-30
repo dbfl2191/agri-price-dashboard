@@ -8,7 +8,7 @@ import { onRequestGet } from './functions/api/prices.js';
 const ROOT = fileURLToPath(new URL('.', import.meta.url));
 const PORT = Number(process.env.PORT) || 8788;
 // public 폴더 중 아래 파일만 제공합니다.
-const FILES = { '/': 'index.html', '/index.html': 'index.html', '/app.js': 'app.js', '/styles.css': 'styles.css' };
+const FILES = { '/': 'index.html', '/index.html': 'index.html', '/app.js': 'app.js', '/prices-core.js': 'prices-core.js','/styles.css': 'styles.css' };
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css' };
 
 // .env 파일에서 설정을 읽습니다. 요청마다 읽으므로 수정 후 재시작이 필요 없습니다.
