@@ -1,0 +1,8 @@
+{
+  "name": "agri-price-dashboard",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "node server.mjs"
+  }
+}

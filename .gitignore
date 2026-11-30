@@ -1,0 +1,10 @@
+.env
+.env.*
+!.env.example
+.dev.vars
+api.txt
+암호키입력.txt
+*키*.txt
+node_modules/
+.wrangler/
+.claude/

@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>배추·무 가격 대시보드</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+<main>
+  <h1>배추·무 가격 대시보드</h1>
+
+  <p class="muted" id="keyStatus" hidden></p>
+
+  <section class="card" id="keyBox" hidden>
+    <label>공공데이터포털 인증키
+      <span class="row">
+        <input type="password" id="key" autocomplete="off" spellcheck="false" placeholder="일반 인증키를 입력하세요">
+        <button type="button" id="keyToggle">보기</button>
+      </span>
+    </label>
+    <p class="muted">로컬 실행 전용입니다. 작업 폴더의 .env 파일에 키를 저장하면 입력하지 않아도 됩니다. 여기 입력한 키는 저장하지 않으며 새로고침하면 지워집니다.</p>
+  </section>
+
+  <form class="card" id="form" novalidate>
+    <div class="grid">
+      <label>지역명
+        <select id="region">
+          <optgroup label="특별·광역·특별자치시">
+            <option value="1101">서울</option>
+            <option value="2100">부산</option>
+            <option value="2200">대구</option>
+            <option value="2300">인천</option>
+            <option value="2401">광주</option>
+            <option value="2501">대전</option>
+            <option value="2601">울산</option>
+            <option value="2701">세종</option>
+          </optgroup>
+          <optgroup label="시·제주">
+            <option value="3111">수원</option>
+            <option value="3112">성남</option>
+            <option value="3113">의정부</option>
+            <option value="3138">고양</option>
+            <option value="3145">용인</option>
+            <option value="3211">춘천</option>
+            <option value="3214">강릉</option>
+            <option value="3311">청주</option>
+            <option value="3312">충주</option>
+            <option value="3411">천안</option>
+            <option value="3511">전주</option>
+            <option value="3512">군산</option>
+            <option value="3611">목포</option>
+            <option value="3613">순천</option>
+            <option value="3711">포항</option>
+            <option value="3714">안동</option>
+            <option value="3811">마산</option>
+            <option value="3814">창원</option>
+            <option value="3818">김해</option>
+            <option value="3911">제주</option>
+          </optgroup>
+          <optgroup label="도 (데이터가 없을 수 있음)">
+            <option value="3100">경기</option>
+            <option value="3201">강원</option>
+            <option value="3300">충북</option>
+            <option value="3400">충남</option>
+            <option value="3500">전북</option>
+            <option value="3600">전남</option>
+            <option value="3700">경북</option>
+            <option value="3800">경남</option>
+          </optgroup>
+        </select>
+      </label>
+      <label>시작일<input type="date" id="start"></label>
+      <label>종료일<input type="date" id="end"></label>
+      <button type="submit" id="submit" class="primary">조회</button>
+    </div>
+    <div class="grid">
+      <label>가격 구분
+        <select id="se">
+          <option value="01">소매</option>
+          <option value="02">중도매</option>
+        </select>
+      </label>
+      <label>품목
+        <select id="item">
+          <option value="all">전체</option>
+          <option value="211">배추</option>
+          <option value="231">무</option>
+        </select>
+      </label>
+      <label>품종
+        <select id="variety">
+          <option value="all">전체</option>
+          <option value="01">봄</option>
+          <option value="02">여름(고랭지)</option>
+          <option value="03">가을</option>
+          <option value="06">겨울(월동)</option>
+        </select>
+      </label>
+      <label>등급
+        <select id="grade">
+          <option value="04">상품</option>
+          <option value="05">중품</option>
+        </select>
+      </label>
+      <label>단위<select id="unit"><option value="all">전체</option></select></label>
+    </div>
+    <p class="error" id="formError" role="alert"></p>
+  </form>
+
+  <p class="muted" id="context"></p>
+  <section class="card state" id="state" aria-live="polite"></section>
+
+  <div id="results" hidden>
+    <section class="items" id="cards"></section>
+    <p class="muted" id="notice"></p>
+    <section id="charts"></section>
+    <section class="card">
+      <h2>조사일별 가격</h2>
+      <div class="scroll">
+        <table>
+          <thead><tr><th>조사일</th><th>품목</th><th>품종</th><th class="num">가격</th><th>단위</th></tr></thead>
+          <tbody id="rows"></tbody>
+        </table>
+      </div>
+      <button type="button" id="more" hidden></button>
+    </section>
+  </div>
+
+  <footer class="muted">
+    데이터 출처: 한국농수산식품유통공사 「지역별 품목별 도,소매 가격정보 조회」,
+    <a href="https://www.data.go.kr/data/15156062/openapi.do" target="_blank" rel="noopener noreferrer">공공데이터포털</a><br>
+    가격은 조사일 평균가격입니다. 차트는 7일 이내의 빈 날짜를 선으로 이으며, 그보다 긴 공백은 끊어 표시합니다.
+  </footer>
+</main>
+<script src="/app.js" defer></script>
+</body>
+</html>
